@@ -1,0 +1,8 @@
+.git
+.env
+**/.venv
+**/__pycache__
+.verify-postgres
+
+Web app/Wiremit_Web_App/node_modules
+Web app/Wiremit_Web_App/dist
