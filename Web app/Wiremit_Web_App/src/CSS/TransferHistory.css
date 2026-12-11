@@ -1,0 +1,31 @@
+/* Style the transfer table, status badges, and page controls. */
+.history-heading, .history-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.history-heading { justify-content: space-between; }
+.history-heading p { margin: 4px 0 0; font-size: .8rem; color: var(--muted); }
+.history-filter { font-size: .82rem; font-weight: 700; }
+.history-table-wrap { overflow-x: auto; margin-top: 16px; }
+.history-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.history-table th { color: var(--muted); background: #f1f6f2; font-size: .78rem; font-weight: 700; }
+.history-table th, .history-table td { padding: 9px 10px; }
+.history-table th:first-child { border-radius: 8px 0 0 8px; }
+.history-table th:last-child { border-radius: 0 8px 8px 0; }
+.history-table td { border-bottom: 1px solid #e9efeb; }
+.history-table tr:last-child td { border-bottom: 0; }
+.history-person { display: flex; align-items: center; gap: 9px; }
+.person-initials { display: grid; place-items: center; width: 33px; height: 33px; flex: 0 0 33px; border-radius: 11px; background: #e5efe8; color: #29523d; font-size: .69rem; font-weight: 750; }
+.history-person small { display: block; margin-top: 3px; color: var(--muted); font-size: .72rem; }
+.history-total { font-weight: 700; }
+.transfer-status { display: inline-block; padding: 4px 8px; border-radius: 20px; background: #ecf0ed; color: #44564a; font-size: .67rem; font-weight: 750; }
+.transfer-status.pending { background: #fff0cc; color: #694604; }
+.transfer-status.paid { background: #ddf3e2; color: #1b5733; }
+.transfer-status.failed { background: #fbe4e3; color: #842c31; }
+.history-empty { margin: 16px 0 0; border: 1px dashed var(--line); padding: 20px 12px; color: var(--muted); text-align: center; border-radius: 12px; }
+
+.transfer-history { display: flex; flex-direction: column; }
+.history-pagination { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: .8rem; }
+.history-page-buttons { display: flex; gap: 7px; }
+.history-page-buttons button { min-height: 36px; font-size: .8rem; padding: 5px 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.history-page-buttons button:hover:not(:disabled) { background: #edf5ef; }
+@media (min-width: 1051px) {
+  .transfer-workspace > .dashboard-panel { min-height: 25rem; }
+}

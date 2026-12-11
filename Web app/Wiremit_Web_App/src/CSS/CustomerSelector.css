@@ -1,0 +1,10 @@
+/* Place the customer ID field beside its load button. */
+.customer-selector { gap: 9px; align-items: flex-end; margin: 21px 0 16px; }
+.customer-field { display: grid; gap: 5px; }
+.customer-field label { font-weight: 700; font-size: .82rem; }
+.customer-field input { width: 137px; }
+.secondary-button { border: 1px solid #b9cbbf; color: #164f3a; background: #fff; }
+.secondary-button:hover:not(:disabled) { background: #e5f1e8; }
+@media (min-width: 860px) {
+  .customer-selector { position: absolute; top: 36px; right: 0; margin: 0; }
+}

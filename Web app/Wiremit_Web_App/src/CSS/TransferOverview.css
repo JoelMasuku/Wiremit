@@ -1,0 +1,10 @@
+/* Lay out the customer activity totals. */
+.transfer-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 24px 0 22px; padding: 18px 0; border-radius: 19px; color: #fff; background: linear-gradient(108deg, #102e23, #245043); }
+.transfer-overview div { padding: 0 24px; }
+.transfer-overview div + div { border-left: 1px solid #ffffff30; }
+.transfer-overview dt { color: #d0e7d9; font-size: .84rem; font-weight: 600; }
+.transfer-overview dd { margin: 3px 0 0; color: var(--lime); font-weight: 750; font-size: 2.1rem; line-height: 1.1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .transfer-overview div { padding: 0 12px; }
+  .transfer-overview dt { font-size: .75rem; }
+}

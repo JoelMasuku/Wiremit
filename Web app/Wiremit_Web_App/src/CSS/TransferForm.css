@@ -1,0 +1,12 @@
+/* Style the transfer form and its USD amount field. */
+.send-mark { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 12px; background: #e4f5d3; color: #21482d; font-weight: 800; font-size: 1.2rem; margin-bottom: 12px; }
+.transfer-form label { display: block; margin: 16px 0 6px; font-weight: 700; font-size: .85rem; }
+.transfer-form select { width: 100%; }
+.amount-field { display: flex; gap: 8px; align-items: center; padding: 0 11px; border: 1px solid #b9cbbf; border-radius: 10px; }
+.amount-field span { font-weight: 700; color: var(--muted); font-size: .78rem; }
+.amount-field input { width: 100%; min-width: 0; padding-inline: 0; border: 0; background: transparent; }
+.amount-field:focus-within { outline: 3px solid #23815e; outline-offset: 3px; }
+.amount-field input:focus-visible { outline: 0; }
+.fee-rule { color: var(--muted); font-size: .8rem; line-height: 1.45; margin: 9px 0 17px; }
+.send-button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--lime); color: var(--dark); border: 1px solid #a3cc5a; }
+.send-button:hover:not(:disabled) { background: #b7e861; }
