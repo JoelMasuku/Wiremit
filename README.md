@@ -2,11 +2,22 @@
 
 A small USD transfer service built with Django REST Framework and PostgreSQL. I focused on the backend because it matches my experience with DRF and PostgreSQL and lets me demonstrate input validation, database constraints, and automated API tests.
 
-The Django REST Framework API lives in `backend/` and has three Django apps: `customers`, `recipients`, and `transfers`. The PostgreSQL schema, seed, and reporting scripts live in `database/`.
+## Download from GitHub
+
+Clone the repository if Git is installed:
+
+```sh
+git clone https://github.com/JoelMasuku/Wiremit.git
+cd Wiremit
+```
+
+To download without Git, open the [GitHub repository](https://github.com/JoelMasuku/Wiremit), select **Code → Download ZIP**, and extract it. Open a terminal in the extracted folder that contains `docker-compose.yml`. The ZIP is an installation option for reviewers.
+
+For the recommended setup, install Docker Desktop on Windows or macOS, or Docker Engine with the Compose plugin on Linux. Start Docker and run `docker compose version` to check that Compose is available. The first build downloads the Python and PostgreSQL images and installs the backend dependencies. For the optional React app, install Node.js 22.12 or newer with npm. For the direct Windows backend setup, use Python 3.11 and a running PostgreSQL server.
 
 ## Run with Docker
 
-Start Docker Desktop, then run:
+From the repository root, run:
 
 ```sh
 docker compose up --build --wait
@@ -14,7 +25,7 @@ docker compose up --build --wait
 
 Compose waits for PostgreSQL, applies the Django migration that runs `database/schema.sql`, and loads fictional records from `database/sample_data.sql` if the customers table is empty. The database persists across restarts. The default credentials are for local development. To override them before the first start, copy `.env.example` to `.env` and edit it. Keep `.env` private.
 
-If port 8000 is already in use, set `WIREMIT_PORT` in `.env` or in your shell before running Compose. Use that port in the API URLs below.
+Open `http://127.0.0.1:8000/health`. A healthy service returns `{"status":"ok"}`. Compose supplies the demo credentials and starts its own database, so you can use it without pgAdmin or a local PostgreSQL password. If port 8000 is already in use, set `WIREMIT_PORT` in `.env` or in your shell before running Compose. Use that port in the API URLs below. Run `docker compose down` from the repository root to stop the stack and keep its database volume.
 
 Check the service and look up demo customer and recipient IDs:
 
@@ -31,7 +42,7 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8000/transfers -ContentType
 
 Run the three reports in `database/queries.sql` from PowerShell:
 
-```sh
+```powershell
 Get-Content -Raw database/queries.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U wiremit -d wiremit
 ```
 
@@ -62,7 +73,7 @@ $env:POSTGRES_PORT = '5432'
 $env:POSTGRES_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'PostgreSQL password' -AsSecureString)).Password
 backend/.venv/Scripts/python backend/manage.py migrate
 backend/.venv/Scripts/python backend/manage.py seed_demo
-backend/.venv/Scripts/python backend/manage.py runserver
+backend/.venv/Scripts/python backend/manage.py runserver 127.0.0.1:8001
 ```
 
 ### Use the existing pgAdmin demo database
@@ -76,10 +87,10 @@ $env:POSTGRES_HOST = '127.0.0.1'
 $env:POSTGRES_PORT = '5432'
 $env:POSTGRES_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'PostgreSQL password' -AsSecureString)).Password
 backend/.venv/Scripts/python backend/manage.py migrate transfers 0001 --fake
-if ($LASTEXITCODE -eq 0) { backend/.venv/Scripts/python backend/manage.py runserver }
+if ($LASTEXITCODE -eq 0) { backend/.venv/Scripts/python backend/manage.py runserver 127.0.0.1:8001 }
 ```
 
-The migration command records the schema already installed through pgAdmin. Run it once for that database. Open `http://127.0.0.1:8000/health` to verify the connection.
+The migration command records the schema already installed through pgAdmin. Run it once for that database. Open `http://127.0.0.1:8001/health` to verify the connection.
 
 ## Tests
 
@@ -91,6 +102,23 @@ docker compose exec api python manage.py test
 
 For a local Python setup, install `backend/requirements.txt`, set `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, and `POSTGRES_PORT` in your shell as needed, and run `python backend/manage.py test transfers`. The PostgreSQL test user needs permission to create a test database. On each push, GitHub Actions runs the suite against PostgreSQL and checks that Compose can start the API and serve the demo data.
 
+## Tools and framework
+
+| Area | Tools and files |
+| --- | --- |
+| API | Python 3.11, Django 5.2, Django REST Framework 3.16, and psycopg in `backend/`. |
+| Database | PostgreSQL 17 in Docker. Handwritten schema, seeds, and reports in `database/`. I also used pgAdmin 4 to inspect the local demo database. |
+| Web | React 19 with JavaScript and JSX, Vite, npm, Axios for API requests, and Bootstrap utilities plus component CSS in `Web app/Wiremit_Web_App/`. |
+| Testing and delivery | Django's test runner, DRF's API test client, Docker Compose, Git, and GitHub Actions. I used VS Code and PowerShell during development. |
+
+## Development process
+
+1. **Design the database.** Define the customers, recipients, and transfers tables with fixed-precision USD amounts and constraints. Use a composite foreign key to enforce recipient ownership, then load fictional data and write the three SQL reports.
+2. **Fix and test the fee.** Use Python's `Decimal` for the 3% fee, apply the $2 minimum, and round half cents up. Test all five examples from the brief and three additional rounding cases.
+3. **Build the API.** Organize code into the customers, recipients, and transfers Django apps. Validate the input, save the calculated values on the transfer, and use a database row lock when cancelling a pending transfer. Test all five required routes using PostgreSQL.
+4. **Package and verify.** Run the handwritten schema through a Django migration and load the demo data at startup. Verify a fresh Compose startup and run the automated tests. GitHub Actions repeats the backend tests and Compose smoke check on pushes and pull requests.
+5. **Add the optional React UI.** Connect the transfer form and history to Django through a Vite proxy. Check transfer creation and history, then add status filters and four-row pagination.
+
 ## Assumptions and next steps
 
 - The USD bounds are inclusive. Amounts have at most two decimal places. Fees are rounded to the nearest cent, with half cents rounded up. Money is returned as decimal strings.
@@ -100,7 +128,7 @@ For a local Python setup, install `backend/requirements.txt`, set `POSTGRES_DB`,
 
 ## Optional React web app
 
-Start Django first. This app defaults to the Docker API on port 8002. From the repository root in PowerShell, start Docker with this port if needed:
+Start Django first. If you used the default Compose setup on port 8000, set `$env:WIREMIT_API_TARGET = 'http://127.0.0.1:8000'` in the frontend terminal before running `npm run dev`. The frontend defaults to port 8002, so you can also start Docker on that port from the repository root:
 
 ```powershell
 $env:WIREMIT_PORT = '8002'
